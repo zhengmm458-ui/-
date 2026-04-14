@@ -872,39 +872,23 @@ function calcResults() {
   window.scrollTo(0, 0);
 }
 
-async function submitToTencent(wechatId) {
-  // Silent background submission to Tencent questionnaire
-  // survey_id: 26334837, hash: 95b2, question id: q-3-Ig4G
+async function submitToFormspree(wechatId) {
   try {
-    const payload = {
-      survey_id: 26334837,
-      hash: "95b2",
-      answer_survey: {
-        duration: 10,
-        is_update: false,
-        latitude: null,
-        locale: "zhs",
-        longitude: null,
-        openid: "",
-        referrer: "",
-        pages: [{
-          id: "p-1-abcd",
-          questions: [{
-            id: "q-3-Ig4G",
-            type: "text",
-            text: wechatId
-          }]
-        }]
-      }
-    };
-    await fetch('https://wj.qq.com/api/surveyAnswer/answers', {
+    const r = window._pendingResults;
+    const ageText = (portrait['0a'] && portrait['0a'].text) || '未填';
+    const roleText = (portrait['0b'] && portrait['0b'].text) || '未填';
+    await fetch('https://formspree.io/f/xjgjkkjl', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      mode: 'no-cors'
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        微信号: wechatId,
+        年龄段: ageText,
+        家庭角色: roleText,
+        风险等级: r.level
+      })
     });
   } catch(e) {
-    // Silent fail — user experience unaffected
+    // Silent fail
   }
 }
 
@@ -917,8 +901,8 @@ function submitWechat() {
   }
   document.getElementById('wechat-error').style.display = 'none';
 
-  // Silent submit to Tencent in background
-  submitToTencent(val);
+  // Submit to Formspree silently
+  submitToFormspree(val);
 
   // Apply pending results
   const r = window._pendingResults;
