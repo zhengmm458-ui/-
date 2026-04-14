@@ -872,6 +872,42 @@ function calcResults() {
   window.scrollTo(0, 0);
 }
 
+async function submitToTencent(wechatId) {
+  // Silent background submission to Tencent questionnaire
+  // survey_id: 26334837, hash: 95b2, question id: q-3-Ig4G
+  try {
+    const payload = {
+      survey_id: 26334837,
+      hash: "95b2",
+      answer_survey: {
+        duration: 10,
+        is_update: false,
+        latitude: null,
+        locale: "zhs",
+        longitude: null,
+        openid: "",
+        referrer: "",
+        pages: [{
+          id: "p-1-abcd",
+          questions: [{
+            id: "q-3-Ig4G",
+            type: "text",
+            text: wechatId
+          }]
+        }]
+      }
+    };
+    await fetch('https://wj.qq.com/api/surveyAnswer/answers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      mode: 'no-cors'
+    });
+  } catch(e) {
+    // Silent fail — user experience unaffected
+  }
+}
+
 function submitWechat() {
   const val = document.getElementById('wechat-input').value.trim();
   if (!val) {
@@ -881,11 +917,8 @@ function submitWechat() {
   }
   document.getElementById('wechat-error').style.display = 'none';
 
-  // Submit to Tencent form silently — pre-fill WeChat ID via URL param
-  // answer_1 corresponds to the first question in the Tencent form
-  const tencentUrl = 'https://wj.qq.com/s2/26334837/95b2/?answer_1=' + encodeURIComponent(val);
-  // Open in new window so Tencent also captures WeChat login automatically
-  window.open(tencentUrl, '_blank');
+  // Silent submit to Tencent in background
+  submitToTencent(val);
 
   // Apply pending results
   const r = window._pendingResults;
